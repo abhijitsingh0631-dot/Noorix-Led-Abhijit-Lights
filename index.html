@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noorix Abhijit LED Lights</title>
+<meta name="claude:search" content="A Hinglish shop page for Noorix Abhijit LED Lights. Visitors try warm, neutral and cool light, pick LED bulbs, flood lamps and street lights, and send the order on WhatsApp. Dark blue design with a glowing bulb.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#eef2fb;--card:#fff;--ink:#14213d;--line:#c9d3ea;--btn:#1f3a93;--on:#fff;--glow:#ffb347;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1630;--card:#172345;--ink:#eef2ff;--line:#31406b;--btn:#ffd166;--on:#14213d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1630;--card:#172345;--ink:#eef2ff;--line:#31406b;--btn:#ffd166;--on:#14213d;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Baloo 2",system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:20px}
+h1{font-size:clamp(2.2rem,7vw,3.8rem);line-height:1.1;margin:.3em 0}
+.hero{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.hero>div:first-child{flex:1 1 300px}
+.bulb{width:170px;height:170px;margin:30px auto;border-radius:50%;background:var(--glow);box-shadow:0 0 70px 25px var(--glow);transition:.3s}
+button,.send{font:700 1rem "Baloo 2",system-ui,sans-serif;border:0;border-radius:8px;padding:8px 16px;background:var(--btn);color:var(--on);cursor:pointer;text-decoration:none;display:inline-block}
+.tone{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.tone[aria-pressed="true"]{border-color:var(--ink)}
+ul{list-style:none;padding:0}
+li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+li b{display:block;font-size:1.2rem}
+.qty{display:flex;gap:10px;align-items:center}
+.box{background:var(--card);border-radius:12px;padding:20px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+<div>
+<h1>Noorix Abhijit LED Lights</h1>
+<p>Ghar aur dukaan ke liye LED bulb, flood lamp aur street light. Pehle roshni ka rang chuniye, phir WhatsApp par order bhejiye.</p>
+<button class="tone" data-c="#ffb347" aria-pressed="true">Warm</button>
+<button class="tone" data-c="#fff1c9" aria-pressed="false">Neutral</button>
+<button class="tone" data-c="#bfe0ff" aria-pressed="false">Cool white</button>
+</div>
+<div><div class="bulb" aria-hidden="true"></div></div>
+</section>
+<h2>Hamare products</h2>
+<ul id="list"></ul>
+<section class="box">
+<h2>Aapka order</h2>
+<p id="total" aria-live="polite"></p>
+<label>Naam<input id="name" autocomplete="name"></label>
+<label>Pata<textarea id="addr" rows="3" autocomplete="street-address"></textarea></label>
+<a class="send" id="send" href="#" target="_blank" rel="noopener">WhatsApp par order bhejein</a>
+<p id="msg" role="status"></p>
+</section>
+</main>
+<script>
+const WA="918002612053";
+const P=[["9W Bulb","Chhote kamre ke liye",100],["12W Bulb","Kamre aur rasoi ke liye",120],["Flood Lamp","Aangan aur bahar ke liye",150],["Street Light","Gali aur raaste ke liye",150]];
+const q=P.map(()=>0),$=id=>document.getElementById(id);
+let tone="Warm";
+P.forEach((p,i)=>{
+const li=document.createElement("li");
+li.innerHTML=`<div><b>${p[0]}</b>${p[1]}, ₹${p[2]}</div><div class="qty"><button aria-label="${p[0]} kam karein">−</button><span>0</span><button aria-label="${p[0]} jodein">+</button></div>`;
+const [m,a]=li.querySelectorAll("button");
+const set=d=>{q[i]=Math.max(0,q[i]+d);li.querySelector("span").textContent=q[i];draw()};
+m.onclick=()=>set(-1);a.onclick=()=>set(1);
+$("list").append(li);
+});
+function order(){
+let t=0,l=[];
+P.forEach((p,i)=>{if(q[i]){t+=p[2]*q[i];l.push(`${p[0]} × ${q[i]} = ₹${p[2]*q[i]}`)}});
+return{t,l};
+}
+function draw(){
+const{t,l}=order();
+$("total").textContent=l.length?`${l.join(", ")}. Kul: ₹${t}`:"Abhi koi item nahi. Upar + dabakar jodein.";
+const text=`Noorix Abhijit LED Lights order\n${l.join("\n")}\nRoshni: ${tone}\nKul: ₹${t}\nNaam: ${$("name").value}\nPata: ${$("addr").value}`;
+$("send").href=`https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+}
+$("send").onclick=e=>{
+const bad=!order().l.length||!$("name").value.trim()||!$("addr").value.trim();
+if(bad)e.preventDefault();
+$("msg").textContent=bad?"Kam se kam ek item jodein, aur naam aur pata likhein.":"WhatsApp khul raha hai. Wahan message bhejna zaroori hai.";
+};
+$("name").oninput=$("addr").oninput=draw;
+document.querySelectorAll(".tone").forEach(b=>b.onclick=()=>{
+document.querySelectorAll(".tone").forEach(x=>x.setAttribute("aria-pressed",x===b));
+tone=b.textContent;
+document.documentElement.style.setProperty("--glow",b.dataset.c);draw();
+});
+draw();
+</script>
+</body>
+</html>
